@@ -53,10 +53,10 @@ func TestPurgeDeclaredIPRemovesOnlyThatEntry(t *testing.T) {
 	updated := testutil.LeaseID(t)
 	other := testutil.LeaseID(t)
 
-	require.NoError(t, c.DeclareIP(ctx, updated, "web", 80, 80, manifest.TCP, "updated-web", false))
-	require.NoError(t, c.DeclareIP(ctx, updated, "web", 443, 443, manifest.TCP, "updated-web", false))
-	require.NoError(t, c.DeclareIP(ctx, other, "db", 5432, 5432, manifest.TCP, "other-db", false))
-	require.NoError(t, c.DeclareIP(ctx, other, "db", 5433, 5433, manifest.UDP, "other-db", false))
+	require.NoError(t, c.DeclareIP(ctx, updated, "web", 80, 80, manifest.TCP, "updated-web", false, nil))
+	require.NoError(t, c.DeclareIP(ctx, updated, "web", 443, 443, manifest.TCP, "updated-web", false, nil))
+	require.NoError(t, c.DeclareIP(ctx, other, "db", 5432, 5432, manifest.TCP, "other-db", false, nil))
+	require.NoError(t, c.DeclareIP(ctx, other, "db", 5433, 5433, manifest.UDP, "other-db", false, nil))
 
 	// A deployment update drops one endpoint of one lease.
 	require.NoError(t, c.PurgeDeclaredIP(ctx, updated, "web", 80, manifest.TCP))
@@ -74,8 +74,8 @@ func TestPurgeDeclaredIPsRemovesOnlyThatLease(t *testing.T) {
 
 	closed := testutil.LeaseID(t)
 	other := testutil.LeaseID(t)
-	require.NoError(t, c.DeclareIP(ctx, closed, "web", 80, 80, manifest.TCP, "closed-web", false))
-	require.NoError(t, c.DeclareIP(ctx, other, "db", 5432, 5432, manifest.TCP, "other-db", false))
+	require.NoError(t, c.DeclareIP(ctx, closed, "web", 80, 80, manifest.TCP, "closed-web", false, nil))
+	require.NoError(t, c.DeclareIP(ctx, other, "db", 5432, 5432, manifest.TCP, "other-db", false, nil))
 
 	require.NoError(t, c.PurgeDeclaredIPs(ctx, closed))
 
