@@ -940,8 +940,26 @@ func (is *inventoryService) runCheck(ctx context.Context, state *inventoryServic
 				continue
 			}
 
-			numConfirmed := uint(len(status))
-			if numConfirmed == confirmItem.expectedQuantity {
+			// GetIPAddressStatus returns one row per exposed port/protocol, not one
+			// per address: a single leased IP can appear on several rows (one per
+			// exposed port). The reservation is satisfied when the set of distinct
+			// addresses the operator has brought up equals the number of LEASED_IP
+			// endpoints the order requested, so count distinct addresses, not rows.
+			// Counting rows makes an address exposed on two ports never confirm a
+			// request for one (its address stays reserved on top of in-use), and,
+			// worse, confirms a request for two too early. The comparison stays exact:
+			// two distinct LEASED_IP endpoints of one order are always two distinct
+			// addresses, so there is no legitimate case where the set is larger than
+			// requested that should still confirm.
+			distinctAddresses := make(map[string]struct{}, len(status))
+			for _, s := range status {
+				if s.IP == "" {
+					// A row with no address is not an address yet; skip it.
+					continue
+				}
+				distinctAddresses[s.IP] = struct{}{}
+			}
+			if uint(len(distinctAddresses)) == confirmItem.expectedQuantity {
 				retval.confirmedResult = append(retval.confirmedResult, confirmItem.orderID)
 			}
 		}
